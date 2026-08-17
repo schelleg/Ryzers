@@ -6,6 +6,7 @@ import sys
 import argparse
 from .ryzer import RyzerManager
 from .runner import DockerRunner
+from .hardware import require_rocm_smi, get_gfx_version, get_gpu_family
 from . import RYZERS_PACKAGES_PATH
 
 def build(base_path, name, packages, init_image):
@@ -61,6 +62,14 @@ def main():
 
     # Parse the arguments
     args = parser.parse_args()
+
+    require_rocm_smi()
+    gfx = get_gfx_version()
+    family = get_gpu_family(gfx)
+    if gfx:
+        print(f"Detected GPU: {family or 'unknown family'} ({gfx})")
+    else:
+        print("Warning: rocm-smi did not report a GPU gfx version.", file=sys.stderr)
 
     if args.command == "build":
         build(args.base_path, args.name, args.dockerfiles, args.init_image)
