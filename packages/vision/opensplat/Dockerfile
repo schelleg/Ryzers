@@ -4,6 +4,10 @@
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 
+# amdgpu gfx targets to build for (Strix + Strix Halo); override via
+# config.yaml build_arguments for a faster/smaller single-arch build
+ARG GPU_TARGETS=gfx1150;gfx1151
+
 ENV DEBIAN_FRONTEND=noninteractive
 
 WORKDIR /ryzers
@@ -36,11 +40,11 @@ SHELL ["/bin/bash", "-c"]
 ENV LD_LIBRARY_PATH=/opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/lib/host-math/lib:/opt/venv/lib/python3.12/site-packages/_rocm_sdk_core/lib/host-math/lib:/opt/venv/lib/python3.12/site-packages/_rocm_sdk_devel/lib/rocm_sysdeps/lib:/opt/venv/lib/python3.12/site-packages/_rocm_sdk_core/lib/rocm_sysdeps/lib:${LD_LIBRARY_PATH}
 
 RUN mkdir build && cd build && \
-    export PYTORCH_ROCM_ARCH=gfx1151 && \
+    export PYTORCH_ROCM_ARCH="${GPU_TARGETS}" && \
     cmake .. \
         -DCMAKE_BUILD_TYPE=Release \
         -DGPU_RUNTIME=HIP \
-        -DCMAKE_HIP_ARCHITECTURES=gfx1151 \
+        -DCMAKE_HIP_ARCHITECTURES="${GPU_TARGETS}" \
         -DHIP_ROOT_DIR=/opt/rocm \
         -DHIP_PATH=/opt/rocm \
         -DOPENSPLAT_BUILD_SIMPLE_TRAINER=ON \
